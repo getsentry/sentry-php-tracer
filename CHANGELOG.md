@@ -1,4 +1,10 @@
 # Changelog
+## 0.1.2
+
+### New Features ✨
+
+- Add support for PHP 8.6 by @Litarnus in [#25](https://github.com/getsentry/sentry-php-tracer/pull/25)
+
 ## 0.1.1
 
 ### New Features ✨
