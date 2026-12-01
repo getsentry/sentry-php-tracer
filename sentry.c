@@ -243,9 +243,8 @@ static bool sentry_has_trace_attribute(zend_execute_data *execute_data) {
 }
 
 static void sentry_clear_pending_exception(void) {
-    if (EG(exception) != NULL || EG(prev_exception) != NULL) {
-        zend_clear_exception();
-    }
+    // No-op when nothing is pending.
+    zend_clear_exception();
 }
 
 static bool sentry_is_attribute_arg(zend_string *name, zval *value) {
@@ -414,7 +413,9 @@ ZEND_METHOD(Sentry_Trace, __construct) {
 // be set from code before.
 typedef struct {
     zend_object *exception;
+#if PHP_VERSION_ID < 80600
     zend_object *prev_exception;
+#endif
     const zend_op *opline_before_exception;
     bool has_opline;
     const zend_op *opline;
@@ -422,11 +423,13 @@ typedef struct {
 
 static void sentry_exception_isolation_start(sentry_exception_state *state) {
     state->exception = EG(exception);
+#if PHP_VERSION_ID < 80600
     state->prev_exception = EG(prev_exception);
+    EG(prev_exception) = NULL;
+#endif
     state->opline_before_exception = EG(opline_before_exception);
 
     EG(exception) = NULL;
-    EG(prev_exception) = NULL;
     EG(opline_before_exception) = NULL;
 
     const zend_execute_data *execute_data = EG(current_execute_data);
@@ -444,9 +447,11 @@ static zend_object *sentry_exception_isolation_end(sentry_exception_state *state
         if (state->exception != NULL) {
             OBJ_RELEASE(state->exception);
         }
+#if PHP_VERSION_ID < 80600
         if (state->prev_exception != NULL) {
             OBJ_RELEASE(state->prev_exception);
         }
+#endif
         return NULL;
     }
 
@@ -460,7 +465,9 @@ static zend_object *sentry_exception_isolation_end(sentry_exception_state *state
     zend_clear_exception();
 
     EG(exception) = state->exception;
+#if PHP_VERSION_ID < 80600
     EG(prev_exception) = state->prev_exception;
+#endif
     EG(opline_before_exception) = state->opline_before_exception;
 
     zend_execute_data *execute_data = EG(current_execute_data);

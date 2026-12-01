@@ -4,7 +4,7 @@
     "description": "Experimental Sentry tracing extension for PHP",
     "license": "MIT",
     "require": {
-        "php": ">=8.0 <8.6"
+        "php": ">=8.0 <8.7"
     },
     "php-ext": {
         "extension-name": "sentry",
